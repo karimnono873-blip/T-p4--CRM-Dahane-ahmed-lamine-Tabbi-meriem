@@ -1,0 +1,376 @@
+```html
+<!DOCTYPE html>
+<html lang="fr" class="dark scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TP N°04 CRM : Modèle Dynamique Direct et Inverse (Robot Planaire 2 DDL) | USTHB — M2 AII</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Strictly Academic & Engineering Typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <!-- KaTeX v0.16.9 for Crisp Publication-Grade LaTeX Math Rendering -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+                        display: ['"Outfit"', 'system-ui', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    },
+                    colors: {
+                        obsidian: {
+                            950: '#070b14',
+                            900: '#0f172a',
+                            850: '#162038',
+                            800: '#1e293b',
+                        },
+                        accent: {
+                            blue: '#3b82f6',
+                            cyan: '#38bdf8',
+                            violet: '#8b5cf6',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #070b14;
+            color: #e2e8f0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-image:
+                radial-gradient(circle at 10% 8%, rgba(59, 130, 246, 0.14), transparent 36%),
+                radial-gradient(circle at 90% 12%, rgba(139, 92, 246, 0.14), transparent 36%),
+                radial-gradient(circle at 50% 90%, rgba(56, 189, 248, 0.08), transparent 44%);
+            background-attachment: fixed;
+            overflow-x: hidden;
+        }
+
+        /* Astronomical Obsidian Glassmorphic Surfaces */
+        .glass-card {
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(56, 189, 248, 0.20);
+            border-radius: 1rem;
+            box-shadow: 0 12px 32px -12px rgba(2, 6, 23, 0.85);
+        }
+
+        .glass-card-elevated {
+            background: rgba(15, 23, 42, 0.92);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(139, 92, 246, 0.30);
+            border-radius: 1rem;
+            box-shadow: 0 18px 42px -12px rgba(2, 6, 23, 0.92);
+        }
+
+        .handout-paper {
+            background: linear-gradient(180deg, rgba(15, 23, 42, 0.95) 0%, rgba(10, 15, 30, 0.98) 100%);
+            border: 1px solid rgba(59, 130, 246, 0.28);
+            border-radius: 0.875rem;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 10px 25px -10px rgba(0, 0, 0, 0.65);
+        }
+
+        .btn-primary {
+            font-family: 'Outfit', sans-serif;
+            font-weight: 600;
+            font-size: 0.8125rem;
+            letter-spacing: 0.015em;
+            border: 1px solid rgba(96, 165, 250, 0.45);
+            background: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%);
+            color: #ffffff;
+            border-radius: 0.65rem;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: 0 4px 14px rgba(59, 130, 246, 0.25);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(139, 92, 246, 0.4);
+            border-color: rgba(167, 139, 250, 0.75);
+        }
+
+        .nav-pill {
+            transition: all 0.18s ease;
+            border: 1px solid rgba(148, 163, 184, 0.18);
+            background: rgba(15, 23, 42, 0.82);
+        }
+
+        .nav-pill:hover {
+            border-color: rgba(56, 189, 248, 0.55);
+            color: #ffffff;
+            background: rgba(22, 32, 56, 0.95);
+        }
+
+        .nav-pill-active {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.30) 0%, rgba(139, 92, 246, 0.32) 100%) !important;
+            border-color: rgba(56, 189, 248, 0.75) !important;
+            color: #ffffff !important;
+            box-shadow: 0 2px 12px rgba(56, 189, 248, 0.22);
+        }
+
+        /* KaTeX Dark Mode Styling */
+        .katex {
+            font-size: 1.03em;
+            color: #f8fafc;
+        }
+        .katex-display {
+            margin: 0.55rem 0;
+            overflow-x: auto;
+            overflow-y: hidden;
+            padding: 0.25rem 0;
+        }
+
+        /* Range Slider Styling */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 6px;
+            background: #1e293b;
+            border-radius: 999px;
+            outline: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            background: #38bdf8;
+            border: 2px solid #070b14;
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(56, 189, 248, 0.75);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 7px;
+            height: 7px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #070b14;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1e293b;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #3b82f6;
+        }
+
+        /* Clean Light Print-Ready Stylesheet (Zero Blank Pages) */
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 14mm 15mm;
+            }
+            .no-print {
+                display: none !important;
+            }
+            header {
+                position: static !important;
+                background: #ffffff !important;
+                border-bottom: 2px solid #1e3a8a !important;
+                color: #0f172a !important;
+            }
+            body {
+                background: #ffffff !important;
+                background-image: none !important;
+                color: #0f172a !important;
+                font-size: 10pt !important;
+            }
+            main {
+                padding: 0 !important;
+                max-width: 100% !important;
+            }
+            .glass-card, .glass-card-elevated, .handout-paper {
+                background: #ffffff !important;
+                backdrop-filter: none !important;
+                box-shadow: none !important;
+                border: 1px solid #cbd5e1 !important;
+                color: #0f172a !important;
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+            h1, h2, h3, strong {
+                color: #1e1b4b !important;
+            }
+            p, li, div, span {
+                color: #1e293b !important;
+            }
+            .bg-slate-900\/90, .bg-slate-950\/85, .bg-slate-950\/90, .bg-slate-950\/75, .bg-slate-950\/60,
+            .bg-gradient-to-r, .bg-rose-950\/20, .bg-amber-950\/20 {
+                background: #f8fafc !important;
+                border-color: #cbd5e1 !important;
+            }
+            .katex, .katex * {
+                color: #0f172a !important;
+            }
+            pre, code {
+                background: #f8fafc !important;
+                color: #0f172a !important;
+                border-color: #cbd5e1 !important;
+                max-height: none !important;
+                overflow: visible !important;
+                white-space: pre-wrap !important;
+            }
+            section {
+                break-before: auto !important;
+                page-break-before: auto !important;
+            }
+            footer {
+                background: #ffffff !important;
+                border-top: 1px solid #cbd5e1 !important;
+                color: #475569 !important;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-blue-500/30 selection:text-cyan-200">
+
+    <!-- STICKY TOP ACADEMIC BAR -->
+    <header class="sticky top-0 z-50 border-b border-slate-800/90 bg-[#070b14]/92 backdrop-blur-xl">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+            <!-- Left: USTHB & Module Identity -->
+            <div class="flex items-center gap-3.5">
+                <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-blue-600/30 via-sky-500/20 to-violet-600/30 border border-sky-400/40 flex items-center justify-center shadow-lg shadow-blue-950/50">
+                    <!-- Vector 2-DOF Dynamics & Torque Manipulator SVG -->
+                    <svg class="w-6 h-6 text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <circle cx="5" cy="19" r="2.4" class="fill-blue-500/30"/>
+                        <path d="M2.5 15A5.5 5.5 0 0 1 8.8 14.5" stroke="#8b5cf6" stroke-linecap="round"/>
+                        <path d="M6.8 17.2L12.8 10.5" stroke-linecap="round"/>
+                        <circle cx="13.8" cy="9.4" r="2.1" class="fill-violet-500/30"/>
+                        <path d="M15.6 8.3L20.5 4.5" stroke-linecap="round"/>
+                        <circle cx="20.8" cy="4.2" r="1.4" fill="#38bdf8"/>
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span class="px-2 py-0.5 text-[11px] font-mono font-semibold uppercase tracking-wider rounded-md bg-blue-500/15 text-sky-300 border border-sky-500/30">USTHB • FGE</span>
+                        <span class="px-2 py-0.5 text-[11px] font-mono font-semibold uppercase tracking-wider rounded-md bg-violet-500/15 text-violet-300 border border-violet-500/30">M2 AII</span>
+                        <span class="hidden sm:inline-block text-xs text-slate-400 font-mono">TP N°04 — TP Commande du robot manipulateur</span>
+                    </div>
+                    <h1 class="font-display font-bold text-sm sm:text-base text-white tracking-tight mt-0.5">
+                        Programmation d'un Modèle Dynamique Direct (MDD) et Inverse (MDI) d'un Bras Manipulateur 2 DDL
+                    </h1>
+                </div>
+            </div>
+
+            <!-- Right: Quick Jump Navigation & Print Button -->
+            <div class="flex items-center gap-1.5 flex-wrap no-print">
+                <a href="#theorie-lagrange" class="nav-pill px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-300">1. Théorie Euler-Lagrange</a>
+                <a href="#forme-matricielle" class="nav-pill px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-300">2. Matrices M, C, G (MDD/MDI)</a>
+                <a href="#simulateur-rk4" class="nav-pill nav-pill-active px-2.5 py-1.5 rounded-lg text-xs font-medium">3. Simulateur RK4 (6 États)</a>
+                <a href="#code-matlab" class="nav-pill px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-300">4. Code MATLAB</a>
+                <a href="#resultats-matlab" class="nav-pill px-2.5 py-1.5 rounded-lg text-xs font-medium text-sky-300">5. Résultats &amp; Courbes</a>
+                <button onclick="window.print()" class="btn-primary px-3 py-1.5 flex items-center gap-1.5 ml-1">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
+                    </svg>
+                    <span>Imprimer / Exporter en PDF</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN ACADEMIC CONTAINER -->
+    <main class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 space-y-12">
+
+        <!-- HERO ACADEMIC BANNER -->
+        <div class="glass-card-elevated p-6 sm:p-8 relative overflow-hidden">
+            <div class="absolute -top-24 -right-24 w-72 h-72 bg-blue-500/12 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="absolute -bottom-24 -left-24 w-72 h-72 bg-violet-500/12 rounded-full blur-3xl pointer-events-none"></div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center relative z-10">
+                <div class="lg:col-span-8 space-y-3">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/10 border border-sky-400/30 text-sky-300 text-xs font-mono">
+                        <span>Université des Sciences et de la Technologie Houari Boumediene (USTHB)</span>
+                    </div>
+                    <h2 class="font-display text-2xl sm:text-3xl lg:text-4xl font-extrabold text-white tracking-tight leading-tight">
+                        TP N° 04 : <span class="text-transparent bg-clip-text bg-gradient-to-r from-sky-400 via-blue-400 to-violet-400">Modélisation Dynamique Directe (MDD) et Inverse (MDI) d'un Robot 2 DDL</span>
+                    </h2>
+                    <p class="text-slate-300 text-sm sm:text-base leading-relaxed max-w-3xl">
+                        Établissement analytique rigoureux des équations du mouvement d'un bras manipulateur planaire à <strong>2 degrés de liberté rotoïdes</strong> par le <strong>formalisme d'Euler-Lagrange</strong> \(\mathcal{L} = E_c - E_p\), mise sous forme matricielle canonique \(\Gamma = M(\theta)\ddot{\theta} + C(\theta, \dot{\theta})\dot{\theta} + G(\theta)\), résolution numérique du <strong>Modèle Dynamique Direct (MDD)</strong> par intégration de Runge-Kutta d'ordre 4 (<code>ode45</code>), et simulation interactive complète des <strong>6 variables d'état</strong> \((\theta_1, \theta_2, \dot{\theta}_1, \dot{\theta}_2, \ddot{\theta}_1, \ddot{\theta}_2)\).
+                    </p>
+                </div>
+
+                <!-- Metadata Card -->
+                <div class="lg:col-span-4 bg-slate-950/75 border border-slate-800/90 rounded-xl p-4 space-y-2.5 text-xs font-mono">
+                    <div class="flex justify-between items-center py-1 border-b border-slate-800/80">
+                        <span class="text-slate-400">Faculté / Dépt :</span>
+                        <span class="text-slate-200 font-semibold">FGE — Automatique</span>
+                    </div>
+                    <div class="flex justify-between items-center py-1 border-b border-slate-800/80">
+                        <span class="text-slate-400">Spécialité &amp; Niveau :</span>
+                        <span class="text-sky-300 font-semibold">Automatique — M2 AII</span>
+                    </div>
+                    <div class="flex justify-between items-center py-1 border-b border-slate-800/80">
+                        <span class="text-slate-400">Module :</span>
+                        <span class="text-slate-200 font-semibold">TP Commande du robot</span>
+                    </div>
+                    <div class="flex justify-between items-center py-1 border-b border-slate-800/80">
+                        <span class="text-slate-400">Professeur :</span>
+                        <span class="text-violet-300 font-semibold">Pr. MENANI</span>
+                    </div>
+                    <div class="pt-1">
+                        <span class="text-slate-400 block mb-1">Auteur :</span>
+                        <div class="bg-gradient-to-r from-blue-500/15 to-violet-500/15 border border-sky-500/35 rounded-lg px-3 py-2 text-white font-sans font-semibold text-sm flex items-center justify-center">
+                            <span>DAHANE Ahmed Lamine</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===================================================================
+             SECTION 1 : SCHÉMA CINÉMATIQUE/DYNAMIQUE & FORMALISME D'EULER-LAGRANGE
+        ==================================================================== -->
+        <section id="theorie-lagrange" class="scroll-mt-20 space-y-6">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                <div class="flex items-center gap-3">
+                    <span class="px-3 py-1 rounded-lg bg-blue-600/20 border border-blue-400/40 font-mono text-xs font-bold text-sky-300">SECTION 1</span>
+                    <h2 class="font-display text-xl sm:text-2xl font-bold text-white">Description Géométrique &amp; Énergétique du Bras Planaire 2 DDL (Euler-Lagrange)</h2>
+                </div>
+                <span class="text-xs font-mono text-slate-400 hidden md:inline">USTHB / FGE • TP CRM • M2 AII • Pr. MENANI</span>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <!-- LEFT COLUMN: FIGURE 1 & PARAMÈTRES PHYSIQUES -->
+                <div class="lg:col-span-5 handout-paper p-5 sm:p-6 space-y-5 lg:sticky lg:top-20">
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                        <span class="text-[11px] font-mono uppercase tracking-wider text-sky-400 font-semibold">Figure 1 — Robot Planaire à 2 DDL</span>
+                        <span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-mono text-[10px]">Repères &amp; Inerties</span>
+                    </div>
+
+                    <!-- High-Precision Vector SVG of Figure 1 -->
+                    <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-3">
+                        <svg viewBox="0 0 430 315" class="w-full h-auto" role="img" aria-label="Figure 1 : Robot planaire à 2 DDL">
+                            <defs>
+                                <marker id="arr-sky" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                    <path d="M 0 1 L 9 5 L 0 9 z" fill="#38bdf8"/>
+                                </marker>
+                                <marker id="arr-vio" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                    <path d="M 0 1 L 9 5 L 0 9 z" fill="#a78bfa"/>
+                                </marker>
+                                <marker id="arr-dim" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+                                    <path d="M 0 1 L 9 5 L 0 9 z" fill="#94a3b8"/>
+                                </marker>
+                                <marker id="arr-amb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                    <path d="M 0 1 L 9 5 L 0 9 z" fill="#fbbf24"/>
+                                </marker>
+                            </defs>
+
+                            <!-- Global Frame (O1, X0, Y0, Z0) -->
+                            <line x1="75" y1="255" x2="360" y2="255" st
